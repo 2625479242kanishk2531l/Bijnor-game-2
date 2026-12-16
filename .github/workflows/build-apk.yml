@@ -14,18 +14,23 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Accept SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
       - name: Sync manifest
-        run: python3 tools/sync_manifest.py
+        run: |
+          python3 tools/sync_manifest.py
       - name: Build debug APK
         shell: bash
-        run: gradle --no-daemon assembleDebug 2>&1 | tee build.log
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleDebug 2>&1 | tee build.log
       - name: Show compile errors
         if: failure()
-        run: grep -E "^e: |error:|What went wrong" -A2 build.log | head -80 || true
+        run: |
+          grep -E "^e: |error:|What went wrong" -A2 build.log | head -80 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
